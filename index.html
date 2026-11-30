@@ -1176,6 +1176,7 @@ button:disabled,.app-action-primary:disabled,.app-action-save:disabled,.app-acti
 </article>
 <article class="card">
       <h2>🎯 Goals Planner</h2>
+      <div id="goalsPlannerOfficer" class="notice" style="margin:0 0 10px">Calculating for: —</div>
       <label>Goal</label>
       <select id="goalSelect">
         <option value="max">Max Officer</option>
@@ -2186,6 +2187,8 @@ function renderPlanner(o,cs,starsUsed,legendaryHeld,srvHeld,badgesUsed,badgesHel
   rows.push(['Star Readiness Vouchers',readinessEligible?Math.ceil(Math.max(0,starTarget-starsUsed-legendaryHeld)/110)*o.srv:0,readinessEligible?srvHeld:0]);
  }
  rows.push(['Officer XP',Math.max(0,xpTarget),xpHeld]);
+ const officerLabel=$('goalsPlannerOfficer');
+ if(officerLabel)officerLabel.textContent=`Calculating for: ${o.name} · Season ${o.season||'—'} · ${rarity}`;
  $('plannerRows').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td><td>${fmt(Math.max(0,r[1]-r[2]))}</td></tr>`).join('');
 }
 
