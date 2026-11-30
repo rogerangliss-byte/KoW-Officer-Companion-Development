@@ -2137,9 +2137,11 @@ function calculate(){
  const chestOrvRate=latestLegendaryOrvChestRate();
  const officerMaxBadges=maxBadgesForOfficer(o);
  const badgesUsed=($('unlocked').checked?10:0)+skillBadgesSpent(o)+ +$('training').value*trainingBadgeCost(o);
+ const plannerGoal=$('goalSelect').value;
+ const plannerBadgeTarget=plannerGoal==='maxSkills'?10+promotionBadgeTotal(o):(['maxTraining','max'].includes(plannerGoal)?officerMaxBadges:0);
  const directOrvBadgeEquivalents=readinessEligible&&o.orv>0?Math.floor(directOrv/o.orv):0;
  const directOrvRemainder=readinessEligible&&o.orv>0?directOrv-directOrvBadgeEquivalents*o.orv:0;
- const badgeNeedAfterDirect=Math.max(0,officerMaxBadges-badgesUsed-badgesHeld-universalBadgesAvailable-directOrvBadgeEquivalents);
+ const badgeNeedAfterDirect=Math.max(0,plannerBadgeTarget-badgesUsed-badgesHeld-universalBadgesAvailable-directOrvBadgeEquivalents);
  const orvNeededFromChests=readinessEligible&&o.orv>0?Math.max(0,badgeNeedAfterDirect*o.orv-directOrvRemainder):0;
  const chestCountNeeded=badgeChestMode==='orv'&&chestOrvRate>0?Math.ceil(orvNeededFromChests/chestOrvRate):0;
  const chestCountConverted=badgeChestMode==='orv'?Math.min(badgeChests,chestCountNeeded):0;
