@@ -2207,10 +2207,15 @@ function renderPlanner(o,cs,starsUsed,legendaryHeld,srvHeld,badgesUsed,badgesHel
   }else if(chestCountConverted||badgeChestMode==='orv'){
    const unused=Math.max(0,badgeChests-chestCountConverted);
    const convertedValue=chestCountConverted*chestOrvRate;
-   const neededText=chestCountNeeded>badgeChests
-    ?`You need ${fmt(chestCountNeeded)} Badge Chests to reach this target, but only ${fmt(badgeChests)} are available; all available chests are converted.`
-    :`Only ${fmt(chestCountConverted)} of ${fmt(badgeChests)} available Badge Chests are converted to reach this Officer's target.`;
-   orvNote.textContent=`ORV planning value: ${fmt(directOrv)} actual ORV + ${fmt(chestCountConverted)} Badge Chests × ${fmt(chestOrvRate)} ORV = ${fmt(orvHeld)} ORV available. ${neededText} ${fmt(unused)} chests remain unconverted. This is a planning conversion, not physical ORV held. Badge Chest conversion is capped at the amount needed for the selected Officer; unused chests are not counted.`;
+   const directBadgeText=readinessEligible&&o.orv>0
+    ?`${fmt(Math.floor(directOrv/o.orv))} badge equivalents are supplied by your existing ORV inventory before any Badge Chest conversion.`
+    :'';
+   const neededText=chestCountNeeded===0
+    ?'Your existing ORV inventory, together with badges already held, is sufficient for this selected badge target. Recommended action: use the existing ORV; convert 0 Badge Chests.'
+    :chestCountNeeded>badgeChests
+     ?`After using existing ORV first, ${fmt(chestCountNeeded)} Badge Chests would be needed to cover the remaining target, but only ${fmt(badgeChests)} are available; all available chests are converted.`
+     :`After using existing ORV first, convert only ${fmt(chestCountConverted)} of the ${fmt(badgeChests)} available Badge Chests to cover the remaining target.`;
+   orvNote.textContent=`ORV planning value: ${fmt(directOrv)} actual ORV + ${fmt(chestCountConverted)} Badge Chests × ${fmt(chestOrvRate)} ORV = ${fmt(orvHeld)} ORV available. ${directBadgeText} ${neededText} ${fmt(unused)} chests remain unconverted. This is a planning conversion, not physical ORV held. Existing ORV is always used first; Badge Chest conversion is only for any remaining shortfall and is capped at the selected Officer's target.`;
   }else{
    orvNote.textContent=`Actual ORV held: ${fmt(directOrv)}. Badge Chests are currently set to count as Universal Legendary Badges, not ORV. The Badge and ORV rows show alternative representations of resources and should not be added together.`;
   }
