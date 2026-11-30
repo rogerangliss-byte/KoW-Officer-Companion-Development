@@ -1186,6 +1186,7 @@ button:disabled,.app-action-primary:disabled,.app-action-save:disabled,.app-acti
         <option value="maxTraining">Max Training</option>
       </select>
       <div class="table-wrap"><table><thead><tr><th>Resource</th><th>Required</th><th>Held</th><th>Shortfall</th></tr></thead><tbody id="plannerRows"></tbody></table></div>
+      <div id="goalsPlannerOrvExplanation" class="notice" style="margin-top:10px">ORV and converted Badge Chest values will be explained here.</div>
       <button id="saveProgress" class="app-action-save">Save Progress</button>
     </article>
       <article class="card">
@@ -2130,16 +2131,23 @@ function calculate(){
  const badgeChests=officerRarity(o)==='Legendary'?+$('legendaryBadgeChestHeld').value:0;
  const badgeChestMode=$('legendaryBadgeChestMode').value;
  const badgeChestBadges=badgeChestMode==='badge'?badgeChests:0;
- const badgeChestOrv=badgeChestMode==='orv'?badgeChests*latestLegendaryOrvChestRate():0;
  const specificSelectionChests=officerRarity(o)==='Legendary'&&selectionChestEligibleOfficer(o)?+$('legendarySelectionChestHeld').value:0;
  const universalBadgesAvailable=universalBadgesHeld+badgeChestBadges+specificSelectionChests;
  const directOrv=+$('orvHeld').value;
+ const chestOrvRate=latestLegendaryOrvChestRate();
+ const officerMaxBadges=maxBadgesForOfficer(o);
+ const badgesUsed=($('unlocked').checked?10:0)+skillBadgesSpent(o)+ +$('training').value*trainingBadgeCost(o);
+ const directOrvBadgeEquivalents=readinessEligible&&o.orv>0?Math.floor(directOrv/o.orv):0;
+ const directOrvRemainder=readinessEligible&&o.orv>0?directOrv-directOrvBadgeEquivalents*o.orv:0;
+ const badgeNeedAfterDirect=Math.max(0,officerMaxBadges-badgesUsed-badgesHeld-universalBadgesAvailable-directOrvBadgeEquivalents);
+ const orvNeededFromChests=readinessEligible&&o.orv>0?Math.max(0,badgeNeedAfterDirect*o.orv-directOrvRemainder):0;
+ const chestCountNeeded=badgeChestMode==='orv'&&chestOrvRate>0?Math.ceil(orvNeededFromChests/chestOrvRate):0;
+ const chestCountConverted=badgeChestMode==='orv'?Math.min(badgeChests,chestCountNeeded):0;
+ const badgeChestOrv=chestCountConverted*chestOrvRate;
  const orvHeld=directOrv+badgeChestOrv;
  $('selectionChestOrvGenerated').textContent=fmt(badgeChestOrv);
  $('universalBadgesAvailable').textContent=fmt(universalBadgesAvailable);
 
- const officerMaxBadges=maxBadgesForOfficer(o);
- const badgesUsed=($('unlocked').checked?10:0)+skillBadgesSpent(o)+ +$('training').value*trainingBadgeCost(o);
  const badgesFromOrv=readinessEligible&&o.orv>0?Math.floor(orvHeld/o.orv):0;
  const orvRemainder=o.orv>0?orvHeld-badgesFromOrv*o.orv:orvHeld;
  const badgeTotal=badgesUsed+badgesHeld+universalBadgesAvailable+badgesFromOrv;
@@ -2160,12 +2168,12 @@ function calculate(){
  $('dashBadgesFromOrv').textContent=fmt(badgesFromOrv);$('dashBadgesRequired').textContent=fmt(badgesRequired);
  $('dashXpHeld').textContent=fmt(xpHeld);$('dashXpRequired').textContent=fmt(Math.max(0,MAX_XP-officerXpProgress));
 
- renderPlanner(o,cs,starsUsed,legendaryHeld,srvHeld,badgesUsed,badgesHeld+universalBadgesAvailable,orvHeld,xpHeld,xpRequired);
+ renderPlanner(o,cs,starsUsed,legendaryHeld,srvHeld,badgesUsed,badgesHeld+universalBadgesAvailable,orvHeld,xpHeld,xpRequired,directOrv,chestCountConverted,chestOrvRate,badgeChests,chestCountNeeded,badgeChestMode);
  if(typeof updateSmartDashboard==='function')updateSmartDashboard();
  if(typeof kowOfficerReadiness==='function')kowOfficerReadiness();
 }
 
-function renderPlanner(o,cs,starsUsed,legendaryHeld,srvHeld,badgesUsed,badgesHeld,orvHeld,xpHeld,xpRequiredSelected){
+function renderPlanner(o,cs,starsUsed,legendaryHeld,srvHeld,badgesUsed,badgesHeld,orvHeld,xpHeld,xpRequiredSelected,directOrv=0,chestCountConverted=0,chestOrvRate=0,badgeChests=0,chestCountNeeded=0,badgeChestMode='badge'){
  const readinessEligible=o.readinessEligible!==false&&String(o.season||'').toLowerCase()!=='original';
  const g=$('goalSelect').value;let starTarget=0,badgeTarget=0,xpTarget=0;
  if(g==='nextStar')starTarget=STAR_CUM[Math.min(5,cs+1)];else if(g==='fiveStar'||g==='max')starTarget=MAX_STAR;
@@ -2190,6 +2198,21 @@ function renderPlanner(o,cs,starsUsed,legendaryHeld,srvHeld,badgesUsed,badgesHel
  const officerLabel=$('goalsPlannerOfficer');
  if(officerLabel)officerLabel.textContent=`Calculating for: ${o.name} · Season ${o.season||'—'} · ${rarity}`;
  $('plannerRows').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td><td>${fmt(Math.max(0,r[1]-r[2]))}</td></tr>`).join('');
+ const orvNote=$('goalsPlannerOrvExplanation');
+ if(orvNote){
+  if(rarity!=='Legendary'||!readinessEligible){
+   orvNote.textContent='ORV conversion is available only for eligible seasonal Legendary Officers.';
+  }else if(chestCountConverted||badgeChestMode==='orv'){
+   const unused=Math.max(0,badgeChests-chestCountConverted);
+   const convertedValue=chestCountConverted*chestOrvRate;
+   const neededText=chestCountNeeded>badgeChests
+    ?`You need ${fmt(chestCountNeeded)} Badge Chests to reach this target, but only ${fmt(badgeChests)} are available; all available chests are converted.`
+    :`Only ${fmt(chestCountConverted)} of ${fmt(badgeChests)} available Badge Chests are converted to reach this Officer's target.`;
+   orvNote.textContent=`ORV planning value: ${fmt(directOrv)} actual ORV + ${fmt(chestCountConverted)} Badge Chests × ${fmt(chestOrvRate)} ORV = ${fmt(orvHeld)} ORV available. ${neededText} ${fmt(unused)} chests remain unconverted. This is a planning conversion, not physical ORV held. Badge Chest conversion is capped at the amount needed for the selected Officer; unused chests are not counted.`;
+  }else{
+   orvNote.textContent=`Actual ORV held: ${fmt(directOrv)}. Badge Chests are currently set to count as Universal Legendary Badges, not ORV. The Badge and ORV rows show alternative representations of resources and should not be added together.`;
+  }
+ }
 }
 
 function validateDb(list=officers){const e=[],seen=new Set();list.forEach((o,i)=>{const k=(o.name||'').trim().toLowerCase(),orig=String(o.season||'').toLowerCase()==='original';if(!k)e.push(`Row ${i+1}: name required`);if(k&&seen.has(k))e.push(`Row ${i+1}: duplicate name`);if(k)seen.add(k);if(!Number.isInteger(+o.orv)||(orig?+o.orv<0:+o.orv<=0))e.push(`Row ${i+1}: invalid ORV`);if(!Number.isInteger(+o.srv)||(orig?+o.srv<0:+o.srv<=0))e.push(`Row ${i+1}: invalid SRV`)});return e}
