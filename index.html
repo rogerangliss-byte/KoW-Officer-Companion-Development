@@ -717,6 +717,28 @@ html.ios-safari{
   }
 }
 
+/* Compare Officer Progress — compact expandable filter panel.
+   Existing status, rarity and sort controls retain their IDs and behaviour. */
+.compare-filter-panel{margin:10px 0 12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.28);overflow:hidden}
+.compare-filter-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;padding:12px 14px;color:var(--gold2);font-weight:700}
+.compare-filter-panel>summary::-webkit-details-marker{display:none}
+.compare-filter-panel>summary:after{content:'＋';flex:0 0 auto;font-size:1.05rem}
+.compare-filter-panel[open]>summary:after{content:'−'}
+.compare-filter-summary-title{flex:0 0 auto}
+.compare-active-filter-summary{min-width:0;color:var(--muted);font-size:.78rem;font-weight:400;text-align:right;overflow-wrap:anywhere}
+.compare-filter-panel #compareStatusFilters{margin:0!important;border:0;border-top:1px solid rgba(213,167,47,.22);border-radius:0}
+@media(max-width:760px){
+ .compare-filter-panel>summary{align-items:flex-start;flex-wrap:wrap;padding:11px 12px}
+ .compare-filter-summary-title{flex:1 1 auto}
+ .compare-active-filter-summary{flex:1 1 100%;text-align:left;line-height:1.35}
+ .compare-filter-panel #compareStatusFilters{grid-template-columns:minmax(0,1fr)!important;padding:12px!important;gap:12px!important}
+ .compare-filter-panel #compareStatusFilters>div{min-width:0}
+ .compare-filter-panel #compareStatusFilters>div:first-child>div[style*="grid-template-columns"]{display:flex!important;flex-wrap:wrap;gap:9px 14px!important}
+ .compare-filter-panel #compareStatusFilters label{display:inline-flex!important;align-items:center;gap:7px!important;max-width:100%;margin:0!important;white-space:normal;line-height:1.25}
+ .compare-filter-panel #compareStatusFilters input[type="checkbox"]{width:20px!important;min-width:20px;height:20px;flex:0 0 20px;margin:0}
+ .compare-filter-panel #compareProgressSortOrder{width:100%!important;min-width:0!important}
+}
+
 </style>
 <script>
 (function(){
@@ -1064,7 +1086,12 @@ button:disabled,.app-action-primary:disabled,.app-action-save:disabled,.app-acti
   <article class="card">
     <h2>🔎 Compare Officer Progress</h2>
     <p class="notice">Choose any saved Officers to compare their actual saved progress. Shared inventory is not counted as completed progress.</p>
-    <div id="compareStatusFilters" class="notice" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,260px);gap:12px 22px;align-items:center;margin-bottom:12px">
+    <details id="compareFilterPanel" class="compare-filter-panel">
+      <summary>
+        <span class="compare-filter-summary-title">Filter Officers</span>
+        <span id="compareActiveFilterSummary" class="compare-active-filter-summary">All statuses · All rarities · Season — newest first</span>
+      </summary>
+      <div id="compareStatusFilters" class="notice" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,260px);gap:12px 22px;align-items:center;margin-bottom:12px">
       <div style="min-width:0">
         <div style="font-weight:700;margin-bottom:7px">Compare filters</div>
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;align-items:center">
@@ -1089,8 +1116,9 @@ button:disabled,.app-action-primary:disabled,.app-action-save:disabled,.app-acti
           <option value="priority">Upgrade priority — lowest first</option>
         </select>
       </div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:nowrap;margin-bottom:12px">
+      </div>
+    </details>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
       <button type="button" id="compareProgressSelectAll" class="app-action-secondary">Select All</button>
       <button type="button" id="compareProgressClear" class="app-action-secondary">Clear All</button>
       <button type="button" id="compareProgressRun" class="app-action-primary" style="width:auto;margin-top:0">Compare Selected</button>
@@ -3420,6 +3448,18 @@ function progressStatusAllowed(r){
  if(r.notStarted)return selected.has('notStarted');
  return selected.has('progress');
 }
+function updateCompareActiveFilterSummary(){
+ const summary=document.getElementById('compareActiveFilterSummary');
+ if(!summary)return;
+ const statuses=[...document.querySelectorAll('.compareStatusFilter')];
+ const rarities=[...document.querySelectorAll('.compareRarityFilter')];
+ const statusLabels={maxed:'MAXED',progress:'IN PROGRESS',notStarted:'NOT STARTED'};
+ const statusText=statuses.filter(x=>x.checked).map(x=>statusLabels[x.value]||x.value);
+ const rarityText=rarities.filter(x=>x.checked).map(x=>x.value.toUpperCase());
+ const sort=document.getElementById('compareProgressSortOrder');
+ const sortLabel=sort?.selectedOptions?.[0]?.textContent?.trim()||'Season — newest first';
+ summary.textContent=(statusText.length===statuses.length?'All statuses':statusText.length?statusText.join(', '):'No statuses')+' · '+(rarityText.length===rarities.length?'All rarities':rarityText.length?rarityText.join(', '):'No rarities')+' · '+sortLabel;
+}
 function compareStatusAllowed(r){
  const statusBoxes=[...document.querySelectorAll('.compareStatusFilter')];
  const selectedStatus=new Set(statusBoxes.filter(x=>x.checked).map(x=>x.value));
@@ -3458,6 +3498,7 @@ function runProgressComparison(){
  wrap.style.display='block';
 }
 function setupProgressComparison(){
+ updateCompareActiveFilterSummary();
  renderProgressCompareChoices();
  const all=document.getElementById('compareProgressSelectAll');
  const clear=document.getElementById('compareProgressClear');
@@ -3473,11 +3514,11 @@ document.addEventListener('DOMContentLoaded',()=>{
    saveStatusFilterState();renderSavedOfficerProgress();
  }));
  document.getElementById('compareProgressSortOrder')?.addEventListener('change',()=>{
-   renderProgressCompareChoices();
+   updateCompareActiveFilterSummary();renderProgressCompareChoices();
    if(document.getElementById('compareProgressResultsWrap')?.style.display!=='none')runProgressComparison();
  });
  document.querySelectorAll('.compareStatusFilter,.compareRarityFilter').forEach(x=>x.addEventListener('change',()=>{
-   saveStatusFilterState();renderProgressCompareChoices();
+   saveStatusFilterState();updateCompareActiveFilterSummary();renderProgressCompareChoices();
    const wrap=document.getElementById('compareProgressResultsWrap');
    const rec=document.getElementById('compareProgressRecommendation');
    if(wrap)wrap.style.display='none';
