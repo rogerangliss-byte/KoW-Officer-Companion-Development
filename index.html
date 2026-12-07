@@ -627,49 +627,14 @@ html.ios-safari{
     min-width:0 !important;
   }
 
-  #progress #compareStatusFilters{
-    display:grid !important;
-    grid-template-columns:minmax(0,1fr) !important;
-    gap:14px !important;
-    align-items:stretch !important;
-  }
-  #progress #compareStatusFilters > div{min-width:0 !important;}
-  #progress #compareStatusFilters > div:first-child > div[style*="grid-template-columns"]{
-    display:flex !important;
-    flex-direction:column;
-    align-items:flex-start !important;
-    gap:9px !important;
-  }
-  #progress #compareStatusFilters label.compare-filter-mobile,
-  #progress #compareStatusFilters .compareStatusFilter,
-  #progress #compareStatusFilters .compareRarityFilter{flex:0 0 auto;}
-  #progress #compareStatusFilters label{
-    max-width:100%;
-    white-space:normal;
-    line-height:1.25;
-  }
-  #progress #compareStatusFilters input[type="checkbox"]{
-    width:20px !important;
-    min-width:20px;
-    height:20px;
-    flex:0 0 20px;
-    margin:0;
-  }
-  #progress #compareProgressSortOrder{
-    width:100% !important;
-    min-width:0 !important;
-  }
-
-  #progress #compareFilterPanel + div{
-    display:flex !important;
-    flex-wrap:wrap !important;
-    gap:8px !important;
-  }
-  #progress #compareFilterPanel + div button{
-    flex:1 1 110px;
-    min-width:0;
-    white-space:normal;
-  }
+  #progress #compareStatusFilters{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 14px!important;}
+  #progress #compareStatusFilters > b{flex:0 0 100%;}
+  #progress #compareStatusFilters > label{display:inline-flex!important;align-items:center!important;gap:6px!important;margin:0!important;white-space:nowrap;max-width:100%;}
+  #progress #compareStatusFilters input[type="checkbox"]{width:20px!important;min-width:20px;height:20px;flex:0 0 20px;margin:0;}
+  #progress #compareStatusFilters > label[for="compareProgressSortOrder"]{display:flex!important;flex:1 1 100%!important;flex-direction:column;align-items:stretch;gap:5px;margin:4px 0 0!important;min-width:0;}
+  #progress #compareProgressSortOrder{width:100%!important;min-width:0!important;}
+  #progress #compareStatusFilters + div{display:flex!important;flex-wrap:wrap!important;gap:8px!important;}
+  #progress #compareStatusFilters + div button{flex:1 1 110px;min-width:0;white-space:normal;}
   #progress #compareProgressChoices{
     grid-template-columns:minmax(0,1fr) !important;
     gap:8px !important;
@@ -715,28 +680,6 @@ html.ios-safari{
     min-width:1250px;
     table-layout:auto;
   }
-}
-
-/* Compare Officer Progress — compact expandable filter panel.
-   Existing status, rarity and sort controls retain their IDs and behaviour. */
-.compare-filter-panel{margin:10px 0 12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.28);overflow:hidden}
-.compare-filter-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;cursor:pointer;padding:12px 14px;color:var(--gold2);font-weight:700}
-.compare-filter-panel>summary::-webkit-details-marker{display:none}
-.compare-filter-panel>summary:after{content:'＋';flex:0 0 auto;font-size:1.05rem}
-.compare-filter-panel[open]>summary:after{content:'−'}
-.compare-filter-summary-title{flex:0 0 auto}
-.compare-active-filter-summary{min-width:0;color:var(--muted);font-size:.78rem;font-weight:400;text-align:right;overflow-wrap:anywhere}
-.compare-filter-panel #compareStatusFilters{margin:0!important;border:0;border-top:1px solid rgba(213,167,47,.22);border-radius:0}
-@media(max-width:760px){
- .compare-filter-panel>summary{align-items:flex-start;flex-wrap:wrap;padding:11px 12px}
- .compare-filter-summary-title{flex:1 1 auto}
- .compare-active-filter-summary{flex:1 1 100%;text-align:left;line-height:1.35}
- .compare-filter-panel #compareStatusFilters{grid-template-columns:minmax(0,1fr)!important;padding:12px!important;gap:12px!important}
- .compare-filter-panel #compareStatusFilters>div{min-width:0}
- .compare-filter-panel #compareStatusFilters>div:first-child>div[style*="grid-template-columns"]{display:flex!important;flex-wrap:wrap;gap:9px 14px!important}
- .compare-filter-panel #compareStatusFilters label{display:inline-flex!important;align-items:center;gap:7px!important;max-width:100%;margin:0!important;white-space:normal;line-height:1.25}
- .compare-filter-panel #compareStatusFilters input[type="checkbox"]{width:20px!important;min-width:20px;height:20px;flex:0 0 20px;margin:0}
- .compare-filter-panel #compareProgressSortOrder{width:100%!important;min-width:0!important}
 }
 
 </style>
@@ -1086,38 +1029,21 @@ button:disabled,.app-action-primary:disabled,.app-action-save:disabled,.app-acti
   <article class="card">
     <h2>🔎 Compare Officer Progress</h2>
     <p class="notice">Choose any saved Officers to compare their actual saved progress. Shared inventory is not counted as completed progress.</p>
-    <details id="compareFilterPanel" class="compare-filter-panel">
-      <summary>
-        <span class="compare-filter-summary-title">Filter Officers</span>
-        <span id="compareActiveFilterSummary" class="compare-active-filter-summary">All statuses · All rarities · Season — newest first</span>
-      </summary>
-      <div id="compareStatusFilters" class="notice" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,260px);gap:12px 22px;align-items:center;margin-bottom:12px">
-      <div style="min-width:0">
-        <div style="font-weight:700;margin-bottom:7px">Compare filters</div>
-        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;align-items:center">
-          <label style="display:inline-flex;align-items:center;gap:6px;margin:0"><input type="checkbox" class="compareStatusFilter" value="maxed" checked style="width:auto"> MAXED</label>
-          <label style="display:inline-flex;align-items:center;gap:6px;margin:0"><input type="checkbox" class="compareStatusFilter" value="progress" checked style="width:auto"> IN PROGRESS</label>
-          <label style="display:inline-flex;align-items:center;gap:6px;margin:0"><input type="checkbox" class="compareStatusFilter" value="notStarted" checked style="width:auto"> NOT STARTED</label>
-        </div>
-        <div style="font-weight:700;margin:9px 0 7px">Rarity</div>
-        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;align-items:center">
-          <label style="display:inline-flex;align-items:center;gap:6px;margin:0"><input type="checkbox" class="compareRarityFilter" value="Legendary" checked style="width:auto"> LEGENDARY</label>
-          <label style="display:inline-flex;align-items:center;gap:6px;margin:0"><input type="checkbox" class="compareRarityFilter" value="Epic" checked style="width:auto"> EPIC</label>
-          <label style="display:inline-flex;align-items:center;gap:6px;margin:0"><input type="checkbox" class="compareRarityFilter" value="Elite" checked style="width:auto"> ELITE</label>
-        </div>
-      </div>
-      <div style="min-width:0">
-        <label for="compareProgressSortOrder" style="margin:0 0 6px"><b>Sort Officers:</b></label>
-        <select id="compareProgressSortOrder" aria-label="Sort Compare Officer list" style="width:100%">
-          <option value="recommended">Recommended order</option>
-          <option value="season" selected>Season — newest first</option>
-          <option value="role">Role</option>
-          <option value="progress">Progress — highest first</option>
-          <option value="priority">Upgrade priority — lowest first</option>
+    <div id="compareStatusFilters" class="notice" style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:12px;margin-bottom:12px">
+      <b>Show:</b>
+      <label><input type="checkbox" class="compareStatusFilter" value="maxed" checked> MAXED</label>
+      <label><input type="checkbox" class="compareStatusFilter" value="progress" checked> IN PROGRESS</label>
+      <label><input type="checkbox" class="compareStatusFilter" value="notStarted" checked> NOT STARTED</label>
+      <b>Rarity:</b>
+      <label><input type="checkbox" class="compareRarityFilter" value="Legendary" checked> LEGENDARY</label>
+      <label><input type="checkbox" class="compareRarityFilter" value="Epic" checked> EPIC</label>
+      <label><input type="checkbox" class="compareRarityFilter" value="Elite" checked> ELITE</label>
+      <label for="compareProgressSortOrder" style="margin-left:auto">Sort:
+        <select id="compareProgressSortOrder" aria-label="Sort Compare Officer list" style="width:auto;min-width:190px">
+          <option value="recommended">Recommended order</option><option value="season" selected>Season — newest first</option><option value="role">Role</option><option value="progress">Progress — highest first</option><option value="priority">Upgrade priority — lowest first</option>
         </select>
-      </div>
-      </div>
-    </details>
+      </label>
+    </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
       <button type="button" id="compareProgressSelectAll" class="app-action-secondary">Select All</button>
       <button type="button" id="compareProgressClear" class="app-action-secondary">Clear All</button>
@@ -3448,18 +3374,6 @@ function progressStatusAllowed(r){
  if(r.notStarted)return selected.has('notStarted');
  return selected.has('progress');
 }
-function updateCompareActiveFilterSummary(){
- const summary=document.getElementById('compareActiveFilterSummary');
- if(!summary)return;
- const statuses=[...document.querySelectorAll('.compareStatusFilter')];
- const rarities=[...document.querySelectorAll('.compareRarityFilter')];
- const statusLabels={maxed:'MAXED',progress:'IN PROGRESS',notStarted:'NOT STARTED'};
- const statusText=statuses.filter(x=>x.checked).map(x=>statusLabels[x.value]||x.value);
- const rarityText=rarities.filter(x=>x.checked).map(x=>x.value.toUpperCase());
- const sort=document.getElementById('compareProgressSortOrder');
- const sortLabel=sort?.selectedOptions?.[0]?.textContent?.trim()||'Season — newest first';
- summary.textContent=(statusText.length===statuses.length?'All statuses':statusText.length?statusText.join(', '):'No statuses')+' · '+(rarityText.length===rarities.length?'All rarities':rarityText.length?rarityText.join(', '):'No rarities')+' · '+sortLabel;
-}
 function compareStatusAllowed(r){
  const statusBoxes=[...document.querySelectorAll('.compareStatusFilter')];
  const selectedStatus=new Set(statusBoxes.filter(x=>x.checked).map(x=>x.value));
@@ -3498,7 +3412,7 @@ function runProgressComparison(){
  wrap.style.display='block';
 }
 function setupProgressComparison(){
- updateCompareActiveFilterSummary();
+ 
  renderProgressCompareChoices();
  const all=document.getElementById('compareProgressSelectAll');
  const clear=document.getElementById('compareProgressClear');
@@ -3514,11 +3428,11 @@ document.addEventListener('DOMContentLoaded',()=>{
    saveStatusFilterState();renderSavedOfficerProgress();
  }));
  document.getElementById('compareProgressSortOrder')?.addEventListener('change',()=>{
-   updateCompareActiveFilterSummary();renderProgressCompareChoices();
+   renderProgressCompareChoices();
    if(document.getElementById('compareProgressResultsWrap')?.style.display!=='none')runProgressComparison();
  });
  document.querySelectorAll('.compareStatusFilter,.compareRarityFilter').forEach(x=>x.addEventListener('change',()=>{
-   saveStatusFilterState();updateCompareActiveFilterSummary();renderProgressCompareChoices();
+   saveStatusFilterState();renderProgressCompareChoices();
    const wrap=document.getElementById('compareProgressResultsWrap');
    const rec=document.getElementById('compareProgressRecommendation');
    if(wrap)wrap.style.display='none';
