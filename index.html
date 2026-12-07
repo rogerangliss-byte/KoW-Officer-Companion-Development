@@ -593,6 +593,130 @@ html.ios-safari{
   }
 }
 
+
+/* v4.7.1 — Progress tab portrait-only responsive corrections.
+   Scoped to #progress so all other tabs and landscape/desktop layouts remain unchanged. */
+@media (orientation:portrait) and (max-width:760px){
+  #progress{padding-bottom:calc(112px + env(safe-area-inset-bottom, 0px));}
+  #progress .card{min-width:0;}
+  #progress #progressStatusFilters{
+    display:flex !important;
+    flex-wrap:wrap !important;
+    align-items:center !important;
+    gap:8px 14px !important;
+  }
+  #progress #progressStatusFilters > b{flex:0 0 100%;}
+  #progress #progressStatusFilters > label:not([for="progressSortOrder"]){
+    display:inline-flex !important;
+    align-items:center !important;
+    gap:6px !important;
+    margin:0 !important;
+    white-space:nowrap;
+  }
+  #progress #progressStatusFilters > label[for="progressSortOrder"]{
+    display:flex !important;
+    flex:1 1 100% !important;
+    flex-direction:column;
+    align-items:stretch;
+    gap:5px;
+    margin:4px 0 0 !important;
+    min-width:0;
+  }
+  #progress #progressSortOrder{
+    width:100% !important;
+    min-width:0 !important;
+  }
+
+  #progress #compareStatusFilters{
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:14px !important;
+    align-items:stretch !important;
+  }
+  #progress #compareStatusFilters > div{min-width:0 !important;}
+  #progress #compareStatusFilters > div:first-child > div[style*="grid-template-columns"]{
+    display:flex !important;
+    flex-direction:column;
+    align-items:flex-start !important;
+    gap:9px !important;
+  }
+  #progress #compareStatusFilters label.compare-filter-mobile,
+  #progress #compareStatusFilters .compareStatusFilter,
+  #progress #compareStatusFilters .compareRarityFilter{flex:0 0 auto;}
+  #progress #compareStatusFilters label{
+    max-width:100%;
+    white-space:normal;
+    line-height:1.25;
+  }
+  #progress #compareStatusFilters input[type="checkbox"]{
+    width:20px !important;
+    min-width:20px;
+    height:20px;
+    flex:0 0 20px;
+    margin:0;
+  }
+  #progress #compareProgressSortOrder{
+    width:100% !important;
+    min-width:0 !important;
+  }
+
+  #progress #compareStatusFilters + div{
+    display:flex !important;
+    flex-wrap:wrap !important;
+    gap:8px !important;
+  }
+  #progress #compareStatusFilters + div button{
+    flex:1 1 110px;
+    min-width:0;
+    white-space:normal;
+  }
+  #progress #compareProgressChoices{
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:8px !important;
+  }
+  #progress #compareProgressChoices > label{
+    display:grid !important;
+    grid-template-columns:20px 42px minmax(0,1fr);
+    align-items:center !important;
+    justify-content:start !important;
+    gap:10px !important;
+    width:100%;
+    min-width:0;
+    min-height:58px;
+    padding:8px 10px !important;
+  }
+  #progress #compareProgressChoices > label input[type="checkbox"]{
+    width:20px !important;
+    min-width:20px;
+    height:20px;
+    margin:0;
+  }
+  #progress #compareProgressChoices > label img.progress-officer-portrait{
+    display:block !important;
+    width:42px !important;
+    height:52px !important;
+    max-width:42px;
+    object-fit:cover;
+  }
+  #progress #compareProgressChoices > label span{
+    min-width:0;
+    overflow-wrap:anywhere;
+    line-height:1.25;
+  }
+  #progress .table-wrap{
+    max-width:100%;
+    overflow-x:auto;
+    overflow-y:visible;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-x pan-y;
+  }
+  #progress #savedOfficerProgressTable,
+  #progress #compareProgressResultsTable{
+    min-width:1250px;
+    table-layout:auto;
+  }
+}
+
 </style>
 <script>
 (function(){
