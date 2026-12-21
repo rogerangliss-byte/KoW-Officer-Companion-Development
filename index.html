@@ -4315,17 +4315,31 @@ function calculate(){
  const req={badges:TOTAL.badges*count,stars:TOTAL.stars*count,srv:fc.srv,xp:TOTAL.xp*count};
  const short={badges:Math.max(0,req.badges-held.badges),stars:Math.max(0,req.stars-held.stars),srv:Math.max(0,req.srv-held.srv),xp:Math.max(0,req.xp-held.xp)};
  const readiness=resourceReadiness(held,req),overall=readiness.average;
+ // Forecast how much held SRV can cover of the remaining Star target.
+ // Potential Exclusive Stars are shown separately and never added to actual held Stars/readiness.
+ const srvRate=Math.max(0,Number(fc.srvPerStar)||0);
+ const exclusiveStarsNeeded=srvRate>0?Math.ceil(Math.max(0,req.stars-held.stars)/110):0;
+ const potentialExclusiveStars=Math.min(exclusiveStarsNeeded,srvRate>0?Math.floor(held.srv/srvRate):0);
+ const srvContributing=potentialExclusiveStars*srvRate;
+ const potentialStarValue=potentialExclusiveStars*110;
+ const srvSurplus=Math.max(0,held.srv-srvContributing);
+ const projectedStarValue=held.stars+potentialStarValue;
+ const projectedStarShortfall=Math.max(0,req.stars-projectedStarValue);
  const additionalOrvForBadgeShortfall=Math.max(0,short.badges*fc.orvPerBadge-held.badgeParts.orvRemainder),targetLabel=session==='next'?'Next Officer session':sessionLabel(session,year);
  current={id:Date.now(),name:document.getElementById('scenarioName').value.trim()||defaultScenarioName(session,year),session,count,year,targetLabel,held,req,short,overall,limitingResource:readiness.limitingResource,limitingReadiness:readiness.limitingReadiness,forecast:fc};
  const invNote=held.savedAt?'Saved Central Inventory: '+new Date(held.savedAt).toLocaleString():'WARNING: Central Inventory has not been saved yet.';
  document.getElementById('scenarioResult').innerHTML='<b>'+current.name+'</b><br>Target: '+targetLabel+' · '+year+' · '+count+' projected Officer'+(count>1?'s':'')+'<br>'+
  '<b>Overall readiness (average): '+overall.toFixed(1)+'%</b><br><b>Limiting resource:</b> '+readiness.limitingResource+' — '+readiness.limitingReadiness.toFixed(1)+'%<br>'+ statusLine('Officer Badges available',held.badges,req.badges,short.badges)+'<br>'+
- statusLine('Stars',held.stars,req.stars,short.stars,' Star value')+'<br>'+statusLine('XP',held.xp,req.xp,short.xp)+'<br>'+
+ statusLine('Stars held',held.stars,req.stars,short.stars,' Star value')+'<br>'+
+ '<b>Potential Exclusive Stars from SRV:</b> '+fmt(potentialExclusiveStars)+' ('+fmt(potentialStarValue)+' Star value) — FORECAST<br>'+
+ '<b>Projected Stars including SRV:</b> '+fmt(projectedStarValue)+' / '+fmt(req.stars)+' Star value · '+(projectedStarShortfall?'SHORT '+fmt(projectedStarShortfall):'<b>READY</b>')+'<br>'+statusLine('XP',held.xp,req.xp,short.xp)+'<br>'+
  ''+
  '<small>Badge breakdown: '+fmt(held.badgeParts.universal)+' Universal Badges + '+fmt(held.badgeParts.badgeChests)+' ordinary Badge Chests + '+fmt(held.badgeParts.orvBadgeEquiv)+' badge equivalents from '+fmt(held.orv)+' ORV at '+fmt(held.badgeParts.orvRate)+' ORV per badge. ORV remainder: '+fmt(held.badgeParts.orvRemainder)+'. Selection Chests held: '+fmt(held.selectionChests)+' and excluded from shared badge totals.</small><br><br>'+
  '<b>Additional voucher requirement — FORECAST</b><br>ORV still needed for the remaining '+fmt(short.badges)+' Officer Badges: <b>'+fmt(additionalOrvForBadgeShortfall)+' ORV</b> ('+fmt(fc.orvPerBadge)+' per badge). The '+fmt(held.badgeParts.orvRemainder)+' ORV remainder is credited against this additional requirement; whole badge equivalents are counted above.<br>'+
- '<b>SRV:</b> '+fmt(held.srv)+' / '+fmt(fc.srv)+' FORECAST ('+fmt(fc.srvPerStar)+' per Exclusive Star) — '+pct(held.srv,fc.srv).toFixed(1)+'% readiness · '+(held.srv>=fc.srv?'<b>READY</b>':'<b>SHORT '+fmt(fc.srv-held.srv)+'</b>')+'<br>'+
- '<small>'+invNote+'<br>Preview only. Inventory has not been changed. Skill Badge costs are included in the Officer Badge total and ORV calculation. Future ORV/SRV figures remain FORECAST until published.</small>';
+ '<b>SRV held:</b> '+fmt(held.srv)+' / '+fmt(fc.srv)+' FORECAST ('+fmt(srvRate)+' per Exclusive Star) — '+pct(held.srv,fc.srv).toFixed(1)+'% readiness · '+(held.srv>=fc.srv?'<b>READY</b>':'<b>SHORT '+fmt(fc.srv-held.srv)+'</b>')+'<br>'+
+ '<b>SRV contributing towards Stars:</b> '+fmt(srvContributing)+' · '+fmt(potentialExclusiveStars)+' Exclusive Stars<br>'+
+ '<b>SRV remaining after Star requirement:</b> '+fmt(srvSurplus)+'<br>'+
+ '<small>'+invNote+'<br>Potential Exclusive Stars are forecast only and are not added to Stars held or readiness. Only whole Exclusive Stars needed for this scenario are counted. Preview only. Inventory has not been changed. Skill Badge costs are included in the Officer Badge total and ORV calculation. Future ORV/SRV figures remain FORECAST until published.</small>';
  return current;
 }
 function load(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');let changed=false;a.forEach(s=>{if(s&&s.req){const count=Number(s.count)||1,target=1600*count,forecastSrv=Number(s.forecast?.srv)||Number(s.req.srv)||0;if(Number(s.req.badges)!==target||s.req.skillFragments!==undefined||Number(s.req.srv)!==forecastSrv){s.req.badges=target;s.req.srv=forecastSrv;delete s.req.skillFragments;s.short=s.short||{};s.short.badges=Math.max(0,target-savedScenarioSharedBadges(s.held||{},s.forecast||{}));s.short.srv=Math.max(0,forecastSrv-(Number(s.held?.srv)||0));s.overall=resourceReadiness({badges:savedScenarioSharedBadges(s.held||{},s.forecast||{}),stars:s.held?.stars,srv:s.held?.srv,xp:s.held?.xp},{badges:target,stars:s.req.stars,srv:forecastSrv,xp:s.req.xp}).average;changed=true;}}});if(changed)store(a);return a;}catch{return[]}}
