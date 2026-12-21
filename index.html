@@ -4326,7 +4326,8 @@ function calculate(){
  const srvRate=Math.max(0,Number(fc.srvPerStar)||0);
  const exclusiveStarsNeeded=Math.ceil(Math.max(0,req.stars-held.stars)/110);
  const potentialExclusiveStars=srvRate>0?Math.floor(held.srv/srvRate):0;
- const srvContributing=Math.min(held.srv,exclusiveStarsNeeded*srvRate);
+ const srvAllocatedExclusiveStars=Math.min(potentialExclusiveStars,exclusiveStarsNeeded);
+ const srvContributing=srvAllocatedExclusiveStars*srvRate;
  const potentialStarValue=potentialExclusiveStars*110;
  const srvSurplus=Math.max(0,held.srv-srvContributing);
  const srvAfterPotentialConversion=srvRate>0?held.srv-potentialExclusiveStars*srvRate:held.srv;
@@ -4344,7 +4345,7 @@ function calculate(){
  '<small>Badge breakdown: '+fmt(held.badgeParts.universal)+' Universal Badges + '+fmt(held.badgeParts.badgeChests)+' ordinary Badge Chests + '+fmt(held.badgeParts.orvBadgeEquiv)+' badge equivalents from '+fmt(held.orv)+' ORV at '+fmt(held.badgeParts.orvRate)+' ORV per badge. ORV remainder: '+fmt(held.badgeParts.orvRemainder)+'. Selection Chests held: '+fmt(held.selectionChests)+' and excluded from shared badge totals.</small><br><br>'+
  '<b>Additional voucher requirement — FORECAST</b><br>ORV still needed for the remaining '+fmt(short.badges)+' Officer Badges: <b>'+fmt(additionalOrvForBadgeShortfall)+' ORV</b> ('+fmt(fc.orvPerBadge)+' per badge). The '+fmt(held.badgeParts.orvRemainder)+' ORV remainder is credited against this additional requirement; whole badge equivalents are counted above.<br>'+
  '<b>SRV held:</b> '+fmt(held.srv)+' / '+fmt(fc.srv)+' FORECAST ('+fmt(srvRate)+' per Exclusive Star) — '+pct(held.srv,fc.srv).toFixed(1)+'% readiness · '+(held.srv>=fc.srv?'<b>READY</b>':'<b>SHORT '+fmt(fc.srv-held.srv)+'</b>')+'<br>'+
- '<b>SRV allocated to meet Star target:</b> '+fmt(srvContributing)+' · '+fmt(srvRate>0?srvContributing/srvRate:0)+' Exclusive Stars<br>'+
+ '<b>SRV allocated to meet Star target:</b> '+fmt(srvContributing)+' · '+fmt(srvAllocatedExclusiveStars)+' Exclusive Stars<br>'+
  '<b>SRV available for potential Exclusive Stars:</b> '+fmt(held.srv)+' · '+fmt(potentialExclusiveStars)+' whole Exclusive Stars<br>'+
  '<b>SRV remaining after potential conversion:</b> '+fmt(srvAfterPotentialConversion)+'<br>'+
  '<small>'+invNote+'<br>Potential Exclusive Stars show all whole stars that held SRV could obtain at the forecast rate, even when the Star target is already met. SRV allocated to the target is shown separately. Potential stars are forecast only and are not added to Stars held or readiness. Preview only. Inventory has not been changed. Skill Badge costs are included in the Officer Badge total and ORV calculation. Future ORV/SRV figures remain FORECAST until published.</small>';
