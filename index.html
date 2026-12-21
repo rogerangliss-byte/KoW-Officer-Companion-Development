@@ -4310,7 +4310,7 @@ function calculate(){
  ''+
  '<small>Badge breakdown: '+fmt(held.badgeParts.universal)+' Universal Badges + '+fmt(held.badgeParts.badgeChests)+' ordinary Badge Chests + '+fmt(held.badgeParts.orvBadgeEquiv)+' badge equivalents from '+fmt(held.orv)+' ORV at '+fmt(held.badgeParts.orvRate)+' ORV per badge. ORV remainder: '+fmt(held.badgeParts.orvRemainder)+'. Selection Chests held: '+fmt(held.selectionChests)+' and excluded from shared badge totals.</small><br><br>'+
  '<b>Additional voucher requirement — FORECAST</b><br>ORV still needed for the remaining '+fmt(short.badges)+' Officer Badges: <b>'+fmt(additionalOrvForBadgeShortfall)+' ORV</b> ('+fmt(fc.orvPerBadge)+' per badge). The '+fmt(held.badgeParts.orvRemainder)+' ORV remainder is credited against this additional requirement; whole badge equivalents are counted above.<br>'+
- '<b>SRV:</b> '+fmt(held.srv)+' / '+fmt(fc.srv)+' FORECAST — '+pct(held.srv,fc.srv).toFixed(1)+'% readiness · '+(held.srv>=fc.srv?'<b>READY</b>':'<b>SHORT '+fmt(fc.srv-held.srv)+'</b>')+'<br>'+
+ '<b>SRV:</b> '+fmt(held.srv)+' / '+fmt(fc.srv)+' FORECAST ('+fmt(fc.srvPerStar)+' per Exclusive Star) — '+pct(held.srv,fc.srv).toFixed(1)+'% readiness · '+(held.srv>=fc.srv?'<b>READY</b>':'<b>SHORT '+fmt(fc.srv-held.srv)+'</b>')+'<br>'+
  '<small>'+invNote+'<br>Preview only. Inventory has not been changed. Skill Badge costs are included in the Officer Badge total and ORV calculation. Future ORV/SRV figures remain FORECAST until published.</small>';
  return current;
 }
@@ -4347,7 +4347,7 @@ function render(){
    ((Number(s.short?.stars)||0)?'<b>Stars: SHORT '+fmt(s.short.stars)+'</b>':'<b>Stars: READY</b>')+'<br>'+
    ((Number(s.short?.srv??Math.max(0,(Number(f.srv)||0)-(Number(h.srv)||0)))||0)?'<b>SRV: SHORT '+fmt(s.short?.srv??Math.max(0,(Number(f.srv)||0)-(Number(h.srv)||0)))+'</b>':'<b>SRV: READY</b>')+'<br>'+
    ((Number(s.short?.xp)||0)?'<b>XP: SHORT '+fmt(s.short.xp)+'</b>':'<b>XP: READY</b>')+
-   (f.orv!==undefined?'<br>Additional ORV for badge shortfall: '+fmt(Math.max(0,badgeShort*(Number(f.orvPerBadge)||720)-savedScenarioOrvRemainder(h,f)))+' FORECAST · SRV: '+fmt(f.srv)+' FORECAST':'')+
+   (f.orv!==undefined?'<br>Additional ORV for badge shortfall: '+fmt(Math.max(0,badgeShort*(Number(f.orvPerBadge)||720)-savedScenarioOrvRemainder(h,f)))+' FORECAST ('+fmt(f.orvPerBadge||720)+' per badge) · SRV: '+fmt(f.srv)+' FORECAST ('+fmt(f.srvPerStar||0)+' per Exclusive Star)':'')+
    '</small><br><button type="button" class="app-action-secondary" data-load-scenario="'+i+'">Load</button> <button type="button" class="app-action-danger" data-delete-scenario="'+i+'">Delete</button></div>';
  }).join('');
 }
@@ -4422,6 +4422,7 @@ function card(s,i){
    ${bar('Badges',bp,badgeHeld,req.badges,badgeShort)}
    ${bar('Stars',sp,held.stars,req.stars,short.stars)}
    ${bar('SRV',srv,held.srv,Number(req.srv)||Number(s.forecast?.srv)||0,Number(short.srv??Math.max(0,(Number(s.forecast?.srv)||0)-(Number(held.srv)||0))))}
+   <small>SRV forecast rate: ${fmt(s.forecast?.srvPerStar||0)} per Exclusive Star · ORV forecast rate: ${fmt(s.forecast?.orvPerBadge||0)} per badge</small>
    ${bar('XP',xp,held.xp,req.xp,short.xp)}
    <div class="notice"><b>Suggested next action:</b> ${esc(next)}</div>
    <button type="button" class="app-action-secondary v440-open-scenario" data-v440-load="${i}">Open in Planner</button>
