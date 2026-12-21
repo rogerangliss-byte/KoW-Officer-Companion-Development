@@ -4381,7 +4381,7 @@ function sharedBadges(s){
  return held.selectionChestRule?total:Math.max(0,total-selection);
 }
 function pct(s,key){
- const req=Number(s?.req?.[key])||0;
+ const req=Number(s?.req?.[key])||(key==='srv'?Number(s?.forecast?.srv)||0:0);
  const held=key==='badges'?sharedBadges(s):Number(s?.held?.[key])||0;
  return req?clamp((held/req)*100):100;
 }
@@ -4394,9 +4394,10 @@ function card(s,i){
  const limiting=[{label:'Badges',value:bp},{label:'Stars',value:sp},{label:'SRV',value:srv},{label:'XP',value:xp}].sort((a,b)=>a.value-b.value)[0];
  const held=s.held||{}, req=s.req||{}, short=s.short||{};
  const badgeHeld=sharedBadges(s), badgeShort=Math.max(0,(Number(req.badges)||0)-badgeHeld);
+ const srvShort=Number(short.srv??Math.max(0,(Number(s.forecast?.srv)||0)-(Number(held.srv)||0)));
  const next=badgeShort>0?`Save ${fmt(badgeShort)} badge equivalents`
    :short.stars>0?`Build ${fmt(short.stars)} more Star value`
-   :short.srv>0?`Save ${fmt(short.srv)} SRV`
+   :srvShort>0?`Save ${fmt(srvShort)} SRV`
    :short.xp>0?`Save ${fmt(short.xp)} XP`
    :'Resources ready — maintain your reserve.';
  return `<article class="v440-scenario-card">
