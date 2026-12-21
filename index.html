@@ -3773,6 +3773,23 @@ document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{kowInventoryInt
 document.addEventListener('click',e=>{if(e.target?.id==='saveInventory'||e.target?.id==='resetInventory')setTimeout(()=>{kowInventoryIntelligence();kowOfficerReadiness();},100);});
 const KOW_INV_KEY='kow_central_inventory_v1',KOW_INV_IDS=['invOrv', 'invSrv', 'invUniversalLegendary', 'invUniversalEpic', 'invUniversalElite', 'invLegendaryBadgeChests', 'invLegendarySelectionChests', 'invLegStar1', 'invLegStar2', 'invLegStar3', 'invEpicStar1', 'invEpicStar2', 'invEpicStar3', 'invEliteStar1', 'invEliteStar2', 'invEliteStar3', 'invXp100', 'invXp500', 'invXp1000', 'invXp5000', 'invXp10000', 'invXp20000', 'invXp50000'];
 function kowInvGet(){try{return JSON.parse(localStorage.getItem(KOW_INV_KEY)||'{}')}catch(e){return {}}}
+// Keep SRV entered on the Stars page in the shared Central Inventory snapshot.
+// User-entered changes are persisted immediately so Future Planning reads the same held value.
+(function(){
+ const syncStarsSrvToInventory=function(event){
+  if(event && event.isTrusted===false)return;
+  const input=document.getElementById('srvHeld');
+  if(!input)return;
+  const inventory=kowInvGet();
+  inventory.invSrv=Math.max(0,Number(input.value)||0);
+  inventory.savedAt=new Date().toISOString();
+  localStorage.setItem(KOW_INV_KEY,JSON.stringify(inventory));
+  const status=document.getElementById('inventorySavedStatus');
+  if(status)status.textContent='Last saved: '+new Date(inventory.savedAt).toLocaleString();
+ };
+ document.getElementById('srvHeld')?.addEventListener('input',syncStarsSrvToInventory);
+ document.getElementById('srvHeld')?.addEventListener('change',syncStarsSrvToInventory);
+})();
 function kowInvField(id,v){const e=document.getElementById(id);if(e){e.value=Math.max(0,+v||0);e.dispatchEvent(new Event('input',{bubbles:true}));}}
 function kowInvList(m){const e=document.getElementById('invOfficerList');if(!e)return;const a=Object.entries(m||{}).filter(x=>+x[1]>0);e.innerHTML=a.length?a.map(x=>'<div><b>'+x[0]+'</b>: '+x[1]+'</div>').join(''):'No individual Officer Badges entered.';}
 function kowInvLoad(){const x=kowInvGet();KOW_INV_IDS.forEach(id=>{const e=document.getElementById(id);if(e)e.value=+x[id]||0});const s=document.getElementById('inventorySavedStatus');if(s)s.textContent=x.savedAt?'Last saved: '+new Date(x.savedAt).toLocaleString():'Inventory not yet saved.';kowInvList(x.officerBadges);return x;}
