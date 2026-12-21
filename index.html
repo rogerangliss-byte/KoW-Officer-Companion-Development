@@ -4300,11 +4300,16 @@ function forecast(session,count,year){
 }
 function fmt(x){return Math.max(0,Math.round(x)).toLocaleString();}
 function pct(h,r){return r?Math.min(100,(h/r)*100):100}
-function resourceReadiness(held,req){
- const values={badges:pct(held.badges,req.badges),stars:pct(held.stars,req.stars),srv:pct(held.srv,req.srv),xp:pct(held.xp,req.xp)};
- const labels={badges:'Officer Badges',stars:'Stars',srv:'SRV',xp:'XP'};
+function resourceReadiness(held,req,srvPerStar=0){
+ // SRV is a route to obtaining Exclusive Stars, not a separate Officer requirement.
+ // Include the whole Exclusive Stars obtainable from held SRV in effective Star readiness.
+ const rate=Math.max(0,Number(srvPerStar)||0);
+ const potentialStars=rate>0?Math.floor(Math.max(0,Number(held.srv)||0)/rate):0;
+ const effectiveStars=Math.min(req.stars,Math.max(0,Number(held.stars)||0)+potentialStars*110);
+ const values={badges:pct(held.badges,req.badges),stars:pct(effectiveStars,req.stars),xp:pct(held.xp,req.xp)};
+ const labels={badges:'Officer Badges',stars:'Stars',xp:'XP'};
  const limitingKey=Object.keys(values).sort((a,b)=>values[a]-values[b])[0];
- return {values,average:(values.badges+values.stars+values.srv+values.xp)/4,limitingResource:labels[limitingKey],limitingReadiness:values[limitingKey]};
+ return {values,srv:pct(held.srv,req.srv),average:(values.badges+values.stars+values.xp)/3,limitingResource:labels[limitingKey],limitingReadiness:values[limitingKey]};
 }
 function statusLine(label,held,req,short,unit=''){
  return `<b>${label}:</b> ${fmt(held)} / ${fmt(req)}${unit} — ${short?'<b>SHORT '+fmt(short)+'</b>':'<b>READY</b>'}`;
@@ -4314,7 +4319,7 @@ function calculate(){
  const fc=forecast(session,count,year),held=getHeld(fc.orvPerBadge);
  const req={badges:TOTAL.badges*count,stars:TOTAL.stars*count,srv:fc.srv,xp:TOTAL.xp*count};
  const short={badges:Math.max(0,req.badges-held.badges),stars:Math.max(0,req.stars-held.stars),srv:Math.max(0,req.srv-held.srv),xp:Math.max(0,req.xp-held.xp)};
- const readiness=resourceReadiness(held,req),overall=readiness.average;
+ const readiness=resourceReadiness(held,req,fc.srvPerStar),overall=readiness.average;
  // Forecast all whole Exclusive Stars that held SRV could potentially obtain.
  // Separately calculate SRV actually needed to meet this scenario's Star target.
  // Potential conversion remains a forecast and never changes held Stars/readiness.
@@ -4345,7 +4350,7 @@ function calculate(){
  '<small>'+invNote+'<br>Potential Exclusive Stars show all whole stars that held SRV could obtain at the forecast rate, even when the Star target is already met. SRV allocated to the target is shown separately. Potential stars are forecast only and are not added to Stars held or readiness. Preview only. Inventory has not been changed. Skill Badge costs are included in the Officer Badge total and ORV calculation. Future ORV/SRV figures remain FORECAST until published.</small>';
  return current;
 }
-function load(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');let changed=false;a.forEach(s=>{if(s&&s.req){const count=Number(s.count)||1,target=1600*count,forecastSrv=Number(s.forecast?.srv)||Number(s.req.srv)||0;if(Number(s.req.badges)!==target||s.req.skillFragments!==undefined||Number(s.req.srv)!==forecastSrv){s.req.badges=target;s.req.srv=forecastSrv;delete s.req.skillFragments;s.short=s.short||{};s.short.badges=Math.max(0,target-savedScenarioSharedBadges(s.held||{},s.forecast||{}));s.short.srv=Math.max(0,forecastSrv-(Number(s.held?.srv)||0));s.overall=resourceReadiness({badges:savedScenarioSharedBadges(s.held||{},s.forecast||{}),stars:s.held?.stars,srv:s.held?.srv,xp:s.held?.xp},{badges:target,stars:s.req.stars,srv:forecastSrv,xp:s.req.xp}).average;changed=true;}}});if(changed)store(a);return a;}catch{return[]}}
+function load(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');let changed=false;a.forEach(s=>{if(s&&s.req){const count=Number(s.count)||1,target=1600*count,forecastSrv=Number(s.forecast?.srv)||Number(s.req.srv)||0;if(Number(s.req.badges)!==target||s.req.skillFragments!==undefined||Number(s.req.srv)!==forecastSrv){s.req.badges=target;s.req.srv=forecastSrv;delete s.req.skillFragments;s.short=s.short||{};s.short.badges=Math.max(0,target-savedScenarioSharedBadges(s.held||{},s.forecast||{}));s.short.srv=Math.max(0,forecastSrv-(Number(s.held?.srv)||0));s.overall=resourceReadiness({badges:savedScenarioSharedBadges(s.held||{},s.forecast||{}),stars:s.held?.stars,srv:s.held?.srv,xp:s.held?.xp},{badges:target,stars:s.req.stars,srv:forecastSrv,xp:s.req.xp},s.forecast?.srvPerStar).average;changed=true;}}});if(changed)store(a);return a;}catch{return[]}}
 function store(a){localStorage.setItem(KEY,JSON.stringify(a))}
 function savedScenarioSharedBadges(h,f){
  const selectionChests=Number(h?.selectionChests??h?.badgeParts?.selectionChests)||0;
@@ -4366,7 +4371,7 @@ function render(){
  box.innerHTML=a.map((s,i)=>{
   const f=s.forecast||{},h=s.held||{},req=s.req||{},count=Number(s.count)||1,badgeReq=Number(req.badges)||1600*count;
   const selectionChests=Number(h.selectionChests??h.badgeParts?.selectionChests)||0,sharedBadges=savedScenarioSharedBadges(h,f),badgeShort=Math.max(0,badgeReq-sharedBadges);
-  const srvReq=Number(req.srv)||Number(f.srv)||0,savedReadiness=resourceReadiness({badges:sharedBadges,stars:h.stars,srv:h.srv,xp:h.xp},{badges:badgeReq,stars:req.stars,srv:srvReq,xp:req.xp}),readiness=savedReadiness.average;
+  const srvReq=Number(req.srv)||Number(f.srv)||0,savedReadiness=resourceReadiness({badges:sharedBadges,stars:h.stars,srv:h.srv,xp:h.xp},{badges:badgeReq,stars:req.stars,srv:srvReq,xp:req.xp},f.srvPerStar),readiness=savedReadiness.average;
   const savedAt=s.id?new Date(Number(s.id)):null,scenarioSaved=savedAt&&Number.isFinite(savedAt.getTime())?savedAt.toLocaleString():'Unknown',inventorySaved=h.savedAt?new Date(h.savedAt).toLocaleString():'Not saved';
   const target=s.targetLabel||(s.session==='next'?'Next Officer session':sessionLabel(s.session,s.year));
   const orvEq=h.badgeParts?.orvBadgeEquiv??Math.floor(Math.max(0,Number(h.orv)||0)/Math.max(1,Number(h.badgeParts?.orvRate)||Number(f.orvPerBadge)||Number(latestLegendaryOrvChestRate?.())||720));
